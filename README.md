@@ -60,7 +60,7 @@ other images or layers can pull one piece by name:
 | `packagegroup-opentina-audio` | PulseAudio, ALSA utils |
 | `packagegroup-opentina-x11` | XWayland and X11 smoke clients (xdpyinfo, xhost, xauth, xev) |
 | `packagegroup-opentina-tools` | mesa-demos, kmscube, glmark2, vulkan-tools, weston-examples, `opentina-hmi-check` |
-| `packagegroup-opentina-net` | iproute2, iputils, ethtool, wpa-supplicant, iw (shared with minimal) |
+| `packagegroup-opentina-net` | iproute2, iputils, ethtool, wpa-supplicant, iw (own recipe, shared with minimal) |
 
 Default machine: **`a733-aiot`**
 

@@ -1,7 +1,8 @@
 SUMMARY = "OpenTina A733 component groups"
-DESCRIPTION = "Component-level package groups (GPU/Wayland, GStreamer, \
-PulseAudio, X11, test tools, networking) so that images and other layers pull \
-a stack by name instead of repeating package lists."
+DESCRIPTION = "HMI component package groups (GPU/Wayland, GStreamer, \
+PulseAudio, X11, test tools) so that images and other layers pull a stack by \
+name instead of repeating package lists. The networking group lives in its own \
+recipe because minimal pulls it and must not inherit the HMI runtime deps."
 LICENSE = "MIT"
 
 inherit packagegroup
@@ -12,7 +13,6 @@ PACKAGES = " \
     ${PN}-audio \
     ${PN}-x11 \
     ${PN}-tools \
-    ${PN}-net \
 "
 
 # Wayland compositor and Mesa with the imagination Vulkan driver (PowerVR
@@ -47,8 +47,4 @@ RDEPENDS:${PN}-tools = " \
     mesa-demos kmscube libdrm-tests wayland-utils \
     vulkan-tools glmark2 weston-examples evtest \
     opentina-hmi-tools \
-"
-
-RDEPENDS:${PN}-net = " \
-    iproute2 iproute2-ss iputils ethtool wpa-supplicant iw \
 "
