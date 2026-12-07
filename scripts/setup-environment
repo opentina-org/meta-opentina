@@ -152,6 +152,15 @@ if [ -n "${DISTRO:-}" ] && grep -q "^DISTRO" conf/local.conf; then
     sed -i "s,^DISTRO ??=.*,DISTRO ??= '${DISTRO}',g" conf/local.conf
 fi
 
+# Existing build directories retain their bblayers.conf across layer updates.
+if grep -Eq "^DISTRO [?!:]*= ['\"]opentina-hmi['\"]" conf/local.conf; then
+    for layer in meta-networking meta-gnome meta-xfce; do
+        if ! grep -Eq '/'"${layer}"'(["[:space:]]|$)' conf/bblayers.conf; then
+            printf 'BBLAYERS += "%s/sources/meta-openembedded/%s"\n' "${YOCTO_DIR}" "${layer}" >> conf/bblayers.conf
+        fi
+    done
+fi
+
 cat <<EOF
 
 OpenTina build environment ready.

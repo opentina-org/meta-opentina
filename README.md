@@ -53,6 +53,14 @@ driver still requires `PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1`, which the image
 sets for weston and in `/etc/environment`. Chromium is deferred: it needs
 meta-browser + meta-clang, and zink on this driver only exposes OpenGL ES 2.0.
 
+The HMI image defaults to Weston and its kiosk. To use Xfce on native Xorg with the xfwm4 window
+manager, run `opentina-display-session x11` as root and reboot.
+Run `opentina-display-session status` to see the boot selection and the next
+selection. Run `opentina-display-session wayland` and reboot to return.
+You can select either session over serial or SSH. In an Xfce terminal, use
+`xprop -root _NET_SUPPORTING_WM_CHECK` and query the returned window with
+`xprop -id <ID> _NET_WM_NAME`. Expect `Xfwm4`. Check the renderer with `glxinfo -B`.
+
 The HMI stack is split into package groups (`recipes-core/packagegroups/`) so
 other images or layers can pull one piece by name:
 
@@ -61,7 +69,7 @@ other images or layers can pull one piece by name:
 | `packagegroup-opentina-graphics` | weston, weston-init, wayland, mesa, PowerVR firmware, fonts |
 | `packagegroup-opentina-multimedia` | GStreamer core, base/good/bad, vpx, libav |
 | `packagegroup-opentina-audio` | PulseAudio, ALSA utils |
-| `packagegroup-opentina-x11` | XWayland and X11 smoke clients (xdpyinfo, xhost, xauth, xev) |
+| `packagegroup-opentina-x11` | XWayland, native Xorg and Xfce, display selection and X11 test clients |
 | `packagegroup-opentina-tools` | mesa-demos, kmscube, glmark2, vulkan-tools, weston-examples, `opentina-hmi-check` |
 | `packagegroup-opentina-net` | iproute2, iputils, ethtool, wpa-supplicant, iw (own recipe, shared with minimal) |
 

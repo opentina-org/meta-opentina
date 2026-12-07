@@ -40,7 +40,9 @@ RDEPENDS:${PN}-audio = " \
 
 # XWayland is started on demand by weston; the clients are for smoke tests.
 RDEPENDS:${PN}-x11 = " \
-    xwayland xauth xhost xdpyinfo xev \
+    xwayland xauth xhost xdpyinfo xev xprop \
+    opentina-display xserver-xorg xf86-video-modesetting xf86-input-libinput \
+    xfce4-session xfwm4 xfce4-panel xfdesktop xfce4-settings xfce4-terminal \
 "
 
 RDEPENDS:${PN}-tools = " \
