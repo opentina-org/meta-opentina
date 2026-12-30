@@ -23,8 +23,8 @@ your-workspace/
 
 Override workspace path in `yocto-sources.conf` (`OPENTINA_YOCTO_DIR`).
 
-Set `OPENTINA_SSTATE_MIRROR=1` to download prebuilt native tools (llvm, clang, rust) from the
-Yocto Project sstate mirror instead of compiling them. CI does this by default.
+Set `OPENTINA_YOCTO_MIRRORS=1` to download prebuilt native tools (llvm, clang, rust) and sources
+from the Yocto Project mirrors. CI does this by default.
 
 ## Quick start
 
