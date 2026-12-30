@@ -153,6 +153,23 @@ PY
 
 ensure_bitbake_userns
 
+# Reuse prebuilt native tools (llvm, clang, rust) from the Yocto Project sstate
+# mirror. On by default in CI only; set OPENTINA_SSTATE_MIRROR=1|0 to override.
+sstate_mirror_enabled() {
+	local want="${OPENTINA_SSTATE_MIRROR:-}"
+	if [ -z "${want}" ]; then
+		[ "${CI:-}" = true ] && want=1 || want=0
+	fi
+	[ "${want}" = 1 ] || return 1
+
+	# BitBake needs websockets to query the upstream hash equivalence server.
+	if ! python3 -c 'import websockets' >/dev/null 2>&1 &&
+		! sudo -n apt-get install -y python3-websockets >&2; then
+		echo "WARNING: python3-websockets missing, building without the sstate mirror" >&2
+		return 1
+	fi
+}
+
 # Bitbake refuses to start without en_US.UTF-8, and its cooker daemon strips
 # most env vars (including LOCPATH) unless listed in BB_ENV_PASSTHROUGH_ADDITIONS.
 # Hosts that only ship zh_CN / C.UTF-8 need either a system locale or a
@@ -324,8 +341,14 @@ export OPENTINA_YOCTO_DIR="${YOCTO_DIR}"
 # shellcheck disable=SC1090
 MACHINE="${MACHINE}" DISTRO="${DISTRO}" source "${SETUP}" "${YOCTO_DIR}/${BUILD_REL}"
 
-echo "==> bitbake ${IMAGE} $*"
-bitbake "${IMAGE}" "$@"
+BITBAKE_ARGS=()
+SSTATE_MIRROR_CONF="${YOCTO_DIR}/sources/openembedded-core/meta/conf/fragments/yocto/sstate-mirror-cdn.conf"
+if [ -f "${SSTATE_MIRROR_CONF}" ] && sstate_mirror_enabled; then
+    BITBAKE_ARGS+=(-R "${SSTATE_MIRROR_CONF}")
+fi
+
+echo "==> bitbake ${BITBAKE_ARGS[*]} ${IMAGE} $*"
+bitbake "${BITBAKE_ARGS[@]}" "${IMAGE}" "$@"
 
 DEPLOY="$(pwd)/tmp/deploy/images/${MACHINE}"
 echo ""

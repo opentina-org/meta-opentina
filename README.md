@@ -23,6 +23,9 @@ your-workspace/
 
 Override workspace path in `yocto-sources.conf` (`OPENTINA_YOCTO_DIR`).
 
+Set `OPENTINA_SSTATE_MIRROR=1` to download prebuilt native tools (llvm, clang, rust) from the
+Yocto Project sstate mirror instead of compiling them. CI does this by default.
+
 ## Quick start
 
 ```bash
