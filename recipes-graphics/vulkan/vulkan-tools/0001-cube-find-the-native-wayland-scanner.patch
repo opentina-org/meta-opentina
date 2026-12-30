@@ -1,0 +1,17 @@
+cube: find the native wayland-scanner
+
+The target wayland-scanner.pc points at /usr/bin/wayland-scanner, which
+is not a build tool when cross-compiling. Search the native sysroot.
+
+Upstream-Status: Pending
+--- a/cube/CMakeLists.txt
++++ b/cube/CMakeLists.txt
+@@ -94,7 +94,7 @@
+         pkg_get_variable(WAYLAND_INCLUDE_DIRS wayland-client includedir)
+ 
+         pkg_check_modules(WAYLAND_SCANNER REQUIRED wayland-scanner)
+-        pkg_get_variable(WAYLAND_SCANNER_EXECUTABLE wayland-scanner wayland_scanner)
++        find_program(WAYLAND_SCANNER_EXECUTABLE wayland-scanner REQUIRED)
+         message(DEBUG "WAYLAND_SCANNER_EXECUTABLE = ${WAYLAND_SCANNER_EXECUTABLE}")
+ 
+         pkg_get_variable(WAYLAND_CLIENT_PATH wayland-client pkgdatadir)

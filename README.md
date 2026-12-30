@@ -23,6 +23,9 @@ your-workspace/
 
 Override workspace path in `yocto-sources.conf` (`OPENTINA_YOCTO_DIR`).
 
+Set `OPENTINA_YOCTO_MIRRORS=1` to download prebuilt native tools (llvm, clang, rust) and sources
+from the Yocto Project mirrors. CI does this by default.
+
 ## Quick start
 
 ```bash
@@ -42,6 +45,25 @@ cd meta-opentina
 |--------|-------|-------------|
 | `opentina-minimal` | `opentina-image-minimal` | CLI rootfs (glibc, OpenSSH) |
 | `opentina-qt` | `opentina-image-qt` | Qt5 GUI (`yocto-init.sh --qt`) |
+| `opentina-hmi` | `opentina-image-hmi` | Wayland/Weston HMI on the A733 GPU (Mesa imagination Vulkan + zink), GStreamer, PulseAudio, XWayland, OpenSSH |
+
+Build: `./opentina-build.sh hmi`. The GPU path needs the kernel `powervr` module
+(BSP side) and the firmware from `powervr-firmware-a733`; the imagination
+driver still requires `PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1`, which the image
+sets for weston and in `/etc/environment`. Chromium is deferred: it needs
+meta-browser + meta-clang, and zink on this driver only exposes OpenGL ES 2.0.
+
+The HMI stack is split into package groups (`recipes-core/packagegroups/`) so
+other images or layers can pull one piece by name:
+
+| Package group | Content |
+|---------------|---------|
+| `packagegroup-opentina-graphics` | weston, weston-init, wayland, mesa, PowerVR firmware, fonts |
+| `packagegroup-opentina-multimedia` | GStreamer core, base/good/bad, vpx, libav |
+| `packagegroup-opentina-audio` | PulseAudio, ALSA utils |
+| `packagegroup-opentina-x11` | XWayland and X11 smoke clients (xdpyinfo, xhost, xauth, xev) |
+| `packagegroup-opentina-tools` | mesa-demos, kmscube, glmark2, vulkan-tools, weston-examples, `opentina-hmi-check` |
+| `packagegroup-opentina-net` | iproute2, iputils, ethtool, wpa-supplicant, iw (own recipe, shared with minimal) |
 
 Default machine: **`a733-aiot`**
 
@@ -65,10 +87,12 @@ Then rebuild the image: `bitbake opentina-image-minimal -c rootfs -f && bitbake 
 
 ```bash
 cp yocto-sources.conf.example yocto-sources.conf
-# edit POKY_REPO, OE_REPO, OPENTINA_YOCTO_DIR, YOCTO_BRANCH, ...
+# edit OECORE_REPO, OE_REPO, OPENTINA_YOCTO_DIR, YOCTO_BRANCH, ...
 ```
 
-Default branch: **scarthgap**.
+Default branch: **wrynose** (Yocto 6.0 LTS). Layers are fetched separately
+(openembedded-core, bitbake, meta-yocto, meta-openembedded) because the
+combined poky repository stops at walnascar.
 
 ## Manual bitbake
 
