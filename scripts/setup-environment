@@ -152,6 +152,11 @@ if [ -n "${DISTRO:-}" ] && grep -q "^DISTRO" conf/local.conf; then
     sed -i "s,^DISTRO ??=.*,DISTRO ??= '${DISTRO}',g" conf/local.conf
 fi
 
+# local.conf is parsed after bblayers.conf, so the Qt layer cannot depend on it.
+if [ "${OPENTINA_PROFILE}" = "qt" ] && ! grep -q '^BBLAYERS += .*/meta-qt5"' conf/bblayers.conf; then
+    printf 'BBLAYERS += "%s/sources/meta-qt5"\n' "${YOCTO_DIR}" >> conf/bblayers.conf
+fi
+
 cat <<EOF
 
 OpenTina build environment ready.

@@ -15,5 +15,4 @@ BBLAYERS ?= " \
   ${OPENTINA_YOCTO_DIR}/sources/meta-openembedded/meta-multimedia \
   ${OPENTINA_YOCTO_DIR}/sources/meta-openembedded/meta-python \
   ${OPENTINA_YOCTO_DIR}/sources/meta-opentina \
-  ${@bb.utils.contains('OPENTINA_PROFILE', 'qt', '  ${OPENTINA_YOCTO_DIR}/sources/meta-qt5 ', '', d)} \
   "
